@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card p-5 mx-auto" style="max-width:500px;">
+  <h4 class="mb-4">Upload Customer CSV</h4>
+  {% if msg == 'invalid' %}
+    <div class="alert alert-danger">Please upload a .csv file.</div>
+  {% endif %}
+  <form method="POST" enctype="multipart/form-data">
+    <input class="form-control mb-3" type="file" name="file" accept=".csv" required>
+    <button class="btn btn-primary w-100" type="submit">Upload</button>
+  </form>
+</div>
+{% endblock %}

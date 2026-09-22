@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h4 class="mb-3">Feature Correlation Heatmap</h4>
+<div class="card p-3 text-center">
+  <img src="data:image/png;base64,{{ heatmap }}" class="img-fluid rounded" alt="Correlation heatmap">
+</div>
+<a href="/model" class="btn btn-primary mt-3">Next: Train a Model</a>
+{% endblock %}

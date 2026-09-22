@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero">
+  <h1>Bye or Stay: <span>Predicting Customer Goodbye</span> in Telecom with ML</h1>
+  <p class="lead text-secondary mt-3">Upload customer data, explore patterns, train an SVM or Random Forest model, and predict whether a customer will churn.</p>
+  <a href="/upload" class="btn btn-primary btn-lg mt-3">Get Started</a>
+</div>
+<div class="row g-4 mt-4">
+  <div class="col-md-3"><div class="card p-4 text-center"><h5>1. Upload</h5><p class="text-secondary small">Bring in a telecom customer CSV</p></div></div>
+  <div class="col-md-3"><div class="card p-4 text-center"><h5>2. Visualize</h5><p class="text-secondary small">See feature correlations</p></div></div>
+  <div class="col-md-3"><div class="card p-4 text-center"><h5>3. Train</h5><p class="text-secondary small">SVM or Random Forest</p></div></div>
+  <div class="col-md-3"><div class="card p-4 text-center"><h5>4. Predict</h5><p class="text-secondary small">Will this customer churn?</p></div></div>
+</div>
+{% endblock %}

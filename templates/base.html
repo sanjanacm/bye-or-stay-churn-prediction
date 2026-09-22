@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Bye or Stay - Churn Prediction</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+  body { background: #d2d5dc; color: #e2e8f0; font-family: 'Segoe UI', sans-serif; }
+  .navbar { background: #dfe1e5 !important; }
+  .navbar-brand { font-weight: 700; color: #38bdf8 !important; }
+  .nav-link { color: #cbd5e1 !important; }
+  .nav-link:hover { color: #38bdf8 !important; }
+  .card { background: #d8dade; border: none; border-radius: 14px; }
+  .btn-primary { background: #0ea5e9; border: none; }
+  .btn-primary:hover { background: #0284c7; }
+  table { color: #e2e8f0; }
+  .hero { padding: 80px 0; text-align: center; }
+  .hero h1 { font-size: 2.6rem; font-weight: 800; }
+  .hero span { color: #38bdf8; }
+</style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="/">Bye or Stay</a>
+    <div class="navbar-nav ms-auto">
+      <a class="nav-link" href="/">Home</a>
+      <a class="nav-link" href="/upload">Upload File</a>
+      <a class="nav-link" href="/viz">Visualizations</a>
+      <a class="nav-link" href="/model">Model Training</a>
+      <a class="nav-link" href="/prediction">Prediction</a>
+    </div>
+  </div>
+</nav>
+<div class="container py-5">
+  {% block content %}{% endblock %}
+</div>
+</body>
+</html>

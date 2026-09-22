@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card p-5 mx-auto" style="max-width:500px;">
+  <h4 class="mb-4">Model Training</h4>
+  {% if msg == 'success' %}
+    <div class="alert alert-success">The accuracy of {{ name }} is <b>{{ score }}%</b></div>
+  {% endif %}
+  <form method="POST">
+    <select class="form-select mb-3" name="model" required>
+      <option value="">Select an option</option>
+      <option value="1">Support Vector Machine</option>
+      <option value="2">Random Forest</option>
+    </select>
+    <button class="btn btn-primary w-100" type="submit">Train</button>
+  </form>
+</div>
+<a href="/prediction" class="btn btn-outline-light mt-3">Next: Make a Prediction</a>
+{% endblock %}
