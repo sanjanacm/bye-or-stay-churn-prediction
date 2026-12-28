@@ -1,29 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
-{% set total = charts.split[0] + charts.split[1] %}
-<h1 class="h3">Customer churn dashboard</h1>
-<p class="text-secondary">Overview of the sample telecom dataset</p>
-<div class="row g-3 mb-3">
-  {% for label, value in [('Total customers', total), ('Customers who left', charts.split[1]), ('Churn rate', '%.1f%%' % (100 * charts.split[1] / total))] %}
-  <div class="col-md-4"><div class="card p-3"><span class="text-secondary">{{ label }}</span><span class="stat">{{ value }}</span></div></div>
-  {% endfor %}
+<div class="text-center mx-auto py-5" style="max-width:560px">
+  <h1 class="fw-semibold">Bye or Stay</h1>
+  <p class="text-secondary my-4">Predict which telecom customers may leave and how to keep them.</p>
+  <a class="btn btn-primary btn-lg" href="/upload">Upload dataset</a>
 </div>
-<div class="row g-3">
-  <div class="col-md-4"><div class="card p-3 h-100"><h2 class="h6">Stayed and left</h2><div style="height:260px"><canvas id="split"></canvas></div></div></div>
-  <div class="col-md-8"><div class="card p-3 h-100"><h2 class="h6">Top churn factors (importance %)</h2><div style="height:260px"><canvas id="factors"></canvas></div></div></div>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script>
-const d = {{ charts|tojson }};
-new Chart(document.getElementById('split'), {
-  type: 'doughnut',
-  data: { labels: ['Stayed', 'Left'], datasets: [{ data: d.split, backgroundColor: ['#1d4ed8', '#f59e0b'] }] },
-  options: { maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom' } } }
-});
-new Chart(document.getElementById('factors'), {
-  type: 'bar',
-  data: { labels: d.factors, datasets: [{ data: d.weights, backgroundColor: '#1d4ed8' }] },
-  options: { maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } } }
-});
-</script>
 {% endblock %}
