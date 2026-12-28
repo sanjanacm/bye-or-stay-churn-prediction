@@ -1,31 +1,29 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="p-5 mb-3 rounded-3 text-white text-center" style="background:linear-gradient(120deg,#14213d,#0f766e)">
-  <h1>Bye or Stay</h1>
-  <p class="lead">Spot customers who may leave, and win them back.</p>
-  <a class="btn btn-light btn-lg" href="/upload">Upload your dataset</a>
-</div>
-<h2 class="h5">Sample insights</h2>
-<div class="row g-3">
-  {% for id, title in [('split', 'Stayed and left'), ('complaints', 'Churn % by complaint'), ('status', 'Churn % by account status'), ('failures', 'Churn % by call failures'), ('months', 'Churn % by subscription length'), ('factors', 'What drives churn most')] %}
-  <div class="{{ 'col-md-6' }}">
-    <div class="card p-3"><h2 class="h6">{{ title }}</h2><div style="height:260px"><canvas id="{{ id }}"></canvas></div></div>
-  </div>
+{% set total = charts.split[0] + charts.split[1] %}
+<h1 class="h3">Customer churn dashboard</h1>
+<p class="text-secondary">Overview of the sample telecom dataset</p>
+<div class="row g-3 mb-3">
+  {% for label, value in [('Total customers', total), ('Customers who left', charts.split[1]), ('Churn rate', '%.1f%%' % (100 * charts.split[1] / total))] %}
+  <div class="col-md-4"><div class="card p-3"><span class="text-secondary">{{ label }}</span><span class="stat">{{ value }}</span></div></div>
   {% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-md-4"><div class="card p-3 h-100"><h2 class="h6">Stayed and left</h2><div style="height:260px"><canvas id="split"></canvas></div></div></div>
+  <div class="col-md-8"><div class="card p-3 h-100"><h2 class="h6">Top churn factors (importance %)</h2><div style="height:260px"><canvas id="factors"></canvas></div></div></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
 const d = {{ charts|tojson }};
-const draw = (id, type, labels, data, color, options = {}) => new Chart(document.getElementById(id), {
-  type,
-  data: { labels, datasets: [{ data, backgroundColor: color }] },
-  options: { maintainAspectRatio: false, plugins: { legend: { display: type === 'doughnut' } }, ...options }
+new Chart(document.getElementById('split'), {
+  type: 'doughnut',
+  data: { labels: ['Stayed', 'Left'], datasets: [{ data: d.split, backgroundColor: ['#1d4ed8', '#f59e0b'] }] },
+  options: { maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom' } } }
 });
-draw('split', 'doughnut', ['Stayed', 'Left'], d.split, ['#0f766e', '#e4572e']);
-draw('complaints', 'bar', ['No complaint', 'Complained'], d.complaints, ['#0f766e', '#e4572e']);
-draw('status', 'bar', ['Active', 'Not active'], d.status, ['#0f766e', '#e4572e']);
-draw('failures', 'bar', ['None', '1 to 10', 'Over 10'], d.failures, '#e4572e');
-draw('months', 'bar', ['Under 24', '24 to 35', '36 or more'], d.months, '#14213d');
-draw('factors', 'bar', d.factors, d.weights, '#0f766e', { indexAxis: 'y' });
+new Chart(document.getElementById('factors'), {
+  type: 'bar',
+  data: { labels: d.factors, datasets: [{ data: d.weights, backgroundColor: '#1d4ed8' }] },
+  options: { maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } } }
+});
 </script>
 {% endblock %}
