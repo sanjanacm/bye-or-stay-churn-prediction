@@ -1,13 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="card p-5 text-center">
-  <h1 class="h2">Customer Churn Prediction</h1>
-  <p class="text-secondary">Find customers who may leave and see how to keep them.</p>
-  <div><a class="btn btn-primary" href="/upload">Upload dataset</a></div>
-</div>
-<div class="row g-3 mt-1 text-center">
-  {% for step in ['Upload dataset', 'Visualization', 'Customer details', 'Result'] %}
-  <div class="col-6 col-md-3"><div class="card p-3">{{ loop.index }}. {{ step }}</div></div>
-  {% endfor %}
+<div class="text-center mx-auto py-5" style="max-width:560px">
+  <h1 class="fw-semibold">Bye or Stay</h1>
+  <p class="text-secondary my-4">Predict which telecom customers may leave and how to keep them.</p>
+  <a class="btn btn-primary btn-lg" href="/upload">Upload dataset</a>
 </div>
 {% endblock %}
