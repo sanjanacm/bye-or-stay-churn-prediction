@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h4">Step 2: Visualization</h1>
+<p>{{ total }} customers, {{ rate }}% left.</p>
+<div class="row g-3">
+  {% for id, title in [('split', 'Stayed and left'), ('complaints', 'Churn % by complaint'), ('status', 'Churn % by account status'), ('failures', 'Churn % by call failures'), ('months', 'Churn % by subscription length'), ('factors', 'What drives churn most')] %}
+  <div class="{{ 'col-md-6' }}">
+    <div class="card p-3"><h2 class="h6">{{ title }}</h2><div style="height:260px"><canvas id="{{ id }}"></canvas></div></div>
+  </div>
+  {% endfor %}
+</div>
+<div class="card p-3 mt-3"><h2 class="h6">Correlation heatmap</h2><img src="data:image/png;base64,{{ heatmap }}" class="img-fluid" alt="Correlation heatmap"></div>
+<div class="card p-3 mt-3 table-responsive">
+  <h2 class="h6">Model comparison</h2>
+  <table class="table mb-0">
+    <tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th></tr>
+    {% for s in scores %}<tr><td>{{ s.name }}</td><td>{{ s.accuracy }}%</td><td>{{ s.precision }}%</td><td>{{ s.recall }}%</td><td>{{ s.f1 }}%</td></tr>{% endfor %}
+  </table>
+</div>
+<a class="btn btn-primary mt-3" href="{{ url_for('prediction', key=key) }}">Next: Enter customer details</a>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const d = {{ charts|tojson }};
+const draw = (id, type, labels, data, color, options = {}) => new Chart(document.getElementById(id), {
+  type,
+  data: { labels, datasets: [{ data, backgroundColor: color }] },
+  options: { maintainAspectRatio: false, plugins: { legend: { display: type === 'doughnut' } }, ...options }
+});
+draw('split', 'doughnut', ['Stayed', 'Left'], d.split, ['#0f766e', '#e4572e']);
+draw('complaints', 'bar', ['No complaint', 'Complained'], d.complaints, ['#0f766e', '#e4572e']);
+draw('status', 'bar', ['Active', 'Not active'], d.status, ['#0f766e', '#e4572e']);
+draw('failures', 'bar', ['None', '1 to 10', 'Over 10'], d.failures, '#e4572e');
+draw('months', 'bar', ['Under 24', '24 to 35', '36 or more'], d.months, '#14213d');
+draw('factors', 'bar', d.factors, d.weights, '#0f766e', { indexAxis: 'y' });
+</script>
+{% endblock %}

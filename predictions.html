@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h4">Step 3: Customer details</h1>
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+<form method="POST" class="card p-3">
+  <div class="row g-3">
+    {% for name in fields %}
+    <div class="col-6 col-md-4">
+      <label class="form-label small" for="f{{ loop.index }}">{{ name }}</label>
+      <select class="form-select" id="f{{ loop.index }}" name="{{ name }}">
+        {% for option in options[name] %}<option {{ 'selected' if form[name] == option }}>{{ option }}</option>{% endfor %}
+      </select>
+    </div>
+    {% endfor %}
+  </div>
+  <button class="btn btn-primary mt-3">Predict</button>
+</form>
+{% endblock %}

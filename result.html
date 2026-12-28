@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h4">Step 4: Result</h1>
+<div class="alert {{ 'alert-danger' if leaving else 'alert-success' }}">
+  <h2 class="h5">{{ 'Likely to leave' if leaving else 'Likely to stay' }} ({{ risk }}% churn risk)</h2>
+  <div class="progress mb-3"><div class="progress-bar bg-dark" style="width:{{ risk }}%"></div></div>
+  <strong>Suggestions to keep this customer</strong>
+  <ul>{% for tip in tips %}<li>{{ tip }}</li>{% endfor %}</ul>
+  Model used: {{ model }}
+</div>
+<div class="card p-3 mb-3"><h2 class="h6">This customer compared with customers who stayed</h2><div style="height:260px"><canvas id="compare"></canvas></div></div>
+<a class="btn btn-outline-secondary" href="{{ url_for('history', key=key) }}">Saved predictions</a>
+<a class="btn btn-primary" href="{{ url_for('prediction', key=key) }}">Check another customer</a>
+<a class="btn btn-outline-secondary" href="/upload">Upload a new dataset</a>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('compare'), {
+  type: 'bar',
+  data: { labels: {{ labels|tojson }}, datasets: [
+    { label: 'This customer', data: {{ customer|tojson }}, backgroundColor: '#e4572e' },
+    { label: 'Average who stayed', data: {{ stayed|tojson }}, backgroundColor: '#0f766e' }
+  ] },
+  options: { maintainAspectRatio: false }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card p-4 mx-auto" style="max-width:500px">
+  <h1 class="h4">Step 1: Upload dataset</h1>
+  <p>Choose one or more churn CSV files.</p>
+  {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+  <form method="POST" enctype="multipart/form-data">
+    <input class="form-control mb-3" type="file" name="file" accept=".csv" multiple required>
+    <button class="btn btn-primary w-100">Upload</button>
+  </form>
+</div>
+{% endblock %}
