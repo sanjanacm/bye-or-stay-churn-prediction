@@ -1,31 +1,13 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="p-5 mb-3 rounded-3 text-white text-center" style="background:linear-gradient(120deg,#14213d,#0f766e)">
-  <h1>Bye or Stay</h1>
-  <p class="lead">Spot customers who may leave, and win them back.</p>
-  <a class="btn btn-light btn-lg" href="/upload">Upload your dataset</a>
+<div class="card p-5 text-center">
+  <h1 class="h2">Customer Churn Prediction</h1>
+  <p class="text-secondary">Find customers who may leave and see how to keep them.</p>
+  <div><a class="btn btn-primary" href="/upload">Upload dataset</a></div>
 </div>
-<h2 class="h5">Sample insights</h2>
-<div class="row g-3">
-  {% for id, title in [('split', 'Stayed and left'), ('complaints', 'Churn % by complaint'), ('status', 'Churn % by account status'), ('failures', 'Churn % by call failures'), ('months', 'Churn % by subscription length'), ('factors', 'What drives churn most')] %}
-  <div class="{{ 'col-md-6' }}">
-    <div class="card p-3"><h2 class="h6">{{ title }}</h2><div style="height:260px"><canvas id="{{ id }}"></canvas></div></div>
-  </div>
+<div class="row g-3 mt-1 text-center">
+  {% for step in ['Upload dataset', 'Visualization', 'Customer details', 'Result'] %}
+  <div class="col-6 col-md-3"><div class="card p-3">{{ loop.index }}. {{ step }}</div></div>
   {% endfor %}
 </div>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script>
-const d = {{ charts|tojson }};
-const draw = (id, type, labels, data, color, options = {}) => new Chart(document.getElementById(id), {
-  type,
-  data: { labels, datasets: [{ data, backgroundColor: color }] },
-  options: { maintainAspectRatio: false, plugins: { legend: { display: type === 'doughnut' } }, ...options }
-});
-draw('split', 'doughnut', ['Stayed', 'Left'], d.split, ['#0f766e', '#e4572e']);
-draw('complaints', 'bar', ['No complaint', 'Complained'], d.complaints, ['#0f766e', '#e4572e']);
-draw('status', 'bar', ['Active', 'Not active'], d.status, ['#0f766e', '#e4572e']);
-draw('failures', 'bar', ['None', '1 to 10', 'Over 10'], d.failures, '#e4572e');
-draw('months', 'bar', ['Under 24', '24 to 35', '36 or more'], d.months, '#14213d');
-draw('factors', 'bar', d.factors, d.weights, '#0f766e', { indexAxis: 'y' });
-</script>
 {% endblock %}
