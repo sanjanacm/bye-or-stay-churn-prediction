@@ -70,7 +70,7 @@ def load_project(key):
 
 @lru_cache(maxsize=1)
 def load_sample():
-        data = clean(pd.read_csv('customer_churn.csv'))
+    data = clean(pd.read_csv('customer_churn.csv'))
     models, scores = train_models(data)
     return data, models, scores
 
