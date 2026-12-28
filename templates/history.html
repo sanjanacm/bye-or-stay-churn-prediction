@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h4">Saved predictions</h1>
+<div class="card p-3 mb-3"><div style="height:240px"><canvas id="history"></canvas></div></div>
+<div class="card p-3 mb-3 table-responsive">
+  <table class="table table-sm">
+    <tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr>
+    {% for row in rows %}<tr>{% for val in row %}<td>{{ val }}</td>{% endfor %}</tr>{% endfor %}
+  </table>
+</div>
+<a class="btn btn-primary" href="{{ url_for('prediction', key=key) }}">Check another customer</a>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('history'), {
+  type: 'doughnut',
+  data: { labels: ['Stay', 'Leave'], datasets: [{ data: {{ counts|tojson }}, backgroundColor: ['#0f766e', '#e4572e'] }] },
+  options: { maintainAspectRatio: false }
+});
+</script>
+{% endblock %}

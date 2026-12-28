@@ -1,14 +1,31 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="hero">
-  <h1>Bye or Stay: <span>Predicting Customer Goodbye</span> in Telecom with ML</h1>
-  <p class="lead text-secondary mt-3">Upload customer data, explore patterns, train an SVM or Random Forest model, and predict whether a customer will churn.</p>
-  <a href="/upload" class="btn btn-primary btn-lg mt-3">Get Started</a>
+<div class="p-5 mb-3 rounded-3 text-white text-center" style="background:linear-gradient(120deg,#14213d,#0f766e)">
+  <h1>Bye or Stay</h1>
+  <p class="lead">Spot customers who may leave, and win them back.</p>
+  <a class="btn btn-light btn-lg" href="/upload">Upload your dataset</a>
 </div>
-<div class="row g-4 mt-4">
-  <div class="col-md-3"><div class="card p-4 text-center"><h5>1. Upload</h5><p class="text-secondary small">Bring in a telecom customer CSV</p></div></div>
-  <div class="col-md-3"><div class="card p-4 text-center"><h5>2. Visualize</h5><p class="text-secondary small">See feature correlations</p></div></div>
-  <div class="col-md-3"><div class="card p-4 text-center"><h5>3. Train</h5><p class="text-secondary small">SVM or Random Forest</p></div></div>
-  <div class="col-md-3"><div class="card p-4 text-center"><h5>4. Predict</h5><p class="text-secondary small">Will this customer churn?</p></div></div>
+<h2 class="h5">Sample insights</h2>
+<div class="row g-3">
+  {% for id, title in [('split', 'Stayed and left'), ('complaints', 'Churn % by complaint'), ('status', 'Churn % by account status'), ('failures', 'Churn % by call failures'), ('months', 'Churn % by subscription length'), ('factors', 'What drives churn most')] %}
+  <div class="{{ 'col-md-6' }}">
+    <div class="card p-3"><h2 class="h6">{{ title }}</h2><div style="height:260px"><canvas id="{{ id }}"></canvas></div></div>
+  </div>
+  {% endfor %}
 </div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const d = {{ charts|tojson }};
+const draw = (id, type, labels, data, color, options = {}) => new Chart(document.getElementById(id), {
+  type,
+  data: { labels, datasets: [{ data, backgroundColor: color }] },
+  options: { maintainAspectRatio: false, plugins: { legend: { display: type === 'doughnut' } }, ...options }
+});
+draw('split', 'doughnut', ['Stayed', 'Left'], d.split, ['#0f766e', '#e4572e']);
+draw('complaints', 'bar', ['No complaint', 'Complained'], d.complaints, ['#0f766e', '#e4572e']);
+draw('status', 'bar', ['Active', 'Not active'], d.status, ['#0f766e', '#e4572e']);
+draw('failures', 'bar', ['None', '1 to 10', 'Over 10'], d.failures, '#e4572e');
+draw('months', 'bar', ['Under 24', '24 to 35', '36 or more'], d.months, '#14213d');
+draw('factors', 'bar', d.factors, d.weights, '#0f766e', { indexAxis: 'y' });
+</script>
 {% endblock %}
