@@ -1,20 +1,99 @@
 {% extends "base.html" %}
-{% block content %}
+{% block hero %}
 <style>
-  .hero { padding: 90px 20px; border-radius: 16px; text-align: center; color: #fff;
-          background: linear-gradient(120deg, #1e3a8a, #1d4ed8, #0f766e, #1e3a8a);
-          background-size: 300% 300%; animation: flow 10s ease infinite; }
-  .hero > * { animation: rise .8s ease both; }
-  .hero p { animation-delay: .2s; }
-  .hero a { animation-delay: .4s; transition: transform .2s, box-shadow .2s; }
-  .hero a:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,.3); }
-  @keyframes flow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
-  @keyframes rise { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .hero, .hero > * { animation: none; } }
+  .hero { position: relative; overflow: hidden; background: #161a3a; color: #fff; min-height: 80vh; display: flex; align-items: center; }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero .container { position: relative; }
+  .hero h1 { font-size: clamp(2.8rem, 8vw, 5.5rem); font-weight: 800; max-width: 11ch; line-height: 1; }
+  .hero p { max-width: 42ch; color: #c7c9e6; }
+  .btn-go { background: #ff8a70; color: #161a3a; font-weight: 600; transition: transform .2s; }
+  .btn-go:hover { background: #ffa38f; transform: translateY(-3px); }
+  .step { border-top: 3px solid #4338ca; padding-top: 14px; }
 </style>
-<div class="hero">
-  <h1 class="display-4 fw-semibold">Bye or Stay</h1>
-  <p class="lead my-4">Predict which telecom customers may leave and how to keep them.</p>
-  <a class="btn btn-light btn-lg" href="/upload">Upload dataset</a>
-</div>
+<section class="hero">
+  <canvas id="crowd" aria-hidden="true"></canvas>
+  <div class="container py-5">
+    <h1>Will they say bye, or stay?</h1>
+    <p class="lead my-4">Spot telecom customers who may leave and see what could keep them.</p>
+    <a class="btn btn-go btn-lg me-2" href="/upload">Upload dataset</a>
+    <a class="btn btn-outline-light btn-lg" href="#insights">See insights</a>
+    <div class="d-flex gap-5 mt-5">
+      <div><div class="stat" data-count="{{ charts.split|sum }}">0</div>sample customers</div>
+      <div><div class="stat" data-count="{{ charts.split[1] }}">0</div>who left</div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+<section id="how" class="py-5">
+  <h2 class="mb-4">How it works</h2>
+  <div class="row g-4">
+    <div class="col-md-4"><div class="step"><h3 class="h5">1. Upload</h3><p>Add your customer CSV file.</p></div></div>
+    <div class="col-md-4"><div class="step"><h3 class="h5">2. Compare</h3><p>Four models train and are ranked by F1 score.</p></div></div>
+    <div class="col-md-4"><div class="step"><h3 class="h5">3. Predict</h3><p>Check one customer and get retention suggestions.</p></div></div>
+  </div>
+</section>
+<section id="insights">
+  <h2 class="mb-4">Insights from the sample data</h2>
+  <div class="row g-4">
+    <div class="col-md-6"><div class="card p-3"><h3 class="h6">Stayed and left</h3><canvas id="split"></canvas></div></div>
+    <div class="col-md-6"><div class="card p-3"><h3 class="h6">Churn % by complaint</h3><canvas id="complaints"></canvas></div></div>
+    <div class="col-md-6"><div class="card p-3"><h3 class="h6">Churn % by call failures</h3><canvas id="failures"></canvas></div></div>
+    <div class="col-md-6"><div class="card p-3"><h3 class="h6">Top factors</h3><canvas id="factors"></canvas></div></div>
+  </div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const data = {{ charts|tojson }};
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const specs = {
+  split: ['doughnut', ['Stayed', 'Left'], data.split],
+  complaints: ['bar', ['No complaint', 'Complained'], data.complaints],
+  failures: ['bar', ['None', '1 to 10', 'Over 10'], data.failures],
+  factors: ['bar', data.factors, data.weights]
+};
+const watcher = new IntersectionObserver(entries => entries.forEach(e => {
+  if (!e.isIntersecting) return;
+  const [type, labels, values] = specs[e.target.id];
+  new Chart(e.target, {
+    type,
+    data: { labels, datasets: [{ data: values, backgroundColor: type === 'doughnut' ? ['#4338ca', '#ff8a70'] : '#4338ca' }] },
+    options: { animation: still ? false : { duration: 1400 }, indexAxis: e.target.id === 'factors' ? 'y' : 'x', plugins: { legend: { display: type === 'doughnut' } } }
+  });
+  watcher.unobserve(e.target);
+}), { threshold: 0.4 });
+Object.keys(specs).forEach(id => watcher.observe(document.getElementById(id)));
+
+document.querySelectorAll('[data-count]').forEach(el => {
+  const end = +el.dataset.count;
+  const start = performance.now();
+  const tick = now => {
+    const t = still ? 1 : Math.min((now - start) / 1500, 1);
+    el.textContent = Math.round(end * t).toLocaleString();
+    if (t < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+});
+
+const canvas = document.getElementById('crowd');
+const ctx = canvas.getContext('2d');
+const dots = Array.from({ length: 90 }, (_, i) => ({ a: Math.random() * 6.28, r: 40 + Math.random() * 200, leaving: i % 7 === 0, p: Math.random() }));
+function draw(time) {
+  const w = canvas.width = canvas.clientWidth;
+  const h = canvas.height = canvas.clientHeight;
+  const cx = w * (w > 800 ? 0.74 : 0.8);
+  ctx.globalAlpha = w > 800 ? 1 : 0.35;
+  dots.forEach(d => {
+    const drift = d.leaving ? (d.p + time / 6000) % 1 : 0;
+    const angle = d.a + time / 9000;
+    const radius = d.r + drift * 260;
+    ctx.beginPath();
+    ctx.arc(cx + Math.cos(angle) * radius, h / 2 + Math.sin(angle) * radius, d.leaving ? 6 : 4, 0, 6.29);
+    ctx.fillStyle = d.leaving ? `rgba(255,138,112,${1 - drift})` : '#818cf8';
+    ctx.fill();
+  });
+  if (!still) requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
 {% endblock %}

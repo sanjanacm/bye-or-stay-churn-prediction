@@ -5,21 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bye or Stay - Churn Prediction</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
-  body { background: #f5f7fa; color: #1b2a41; }
-  .navbar { background: #fff; border-bottom: 1px solid #dde3ea; }
-  .card { border: 1px solid #dde3ea; border-radius: 8px; }
-  .btn-primary { background: #1d4ed8; border-color: #1d4ed8; }
-  .stat { font-size: 1.8rem; font-weight: 600; }
+  html { scroll-behavior: smooth; }
+  body { background: #f3f5fb; color: #161a3a; font-family: Figtree, sans-serif; }
+  h1, h2, h3, .navbar-brand, .stat { font-family: 'Bricolage Grotesque', sans-serif; }
+  .navbar { background: #161a3a; padding: 14px 0; }
+  .navbar-brand, .navbar a.link { color: #fff; }
+  .navbar a.link { text-decoration: none; margin-right: 22px; }
+  .navbar a.link:hover { color: #ff8a70; }
+  .card { border: 0; border-radius: 14px; box-shadow: 0 2px 14px rgba(22,26,58,.08); }
+  .btn-primary { background: #4338ca; border-color: #4338ca; }
+  .btn-primary:hover { background: #312e81; border-color: #312e81; }
+  .stat { font-size: 1.8rem; font-weight: 800; }
+  footer { background: #161a3a; color: #c7c9e6; padding: 28px 0; margin-top: 60px; }
 </style>
 </head>
 <body>
-<nav class="navbar">
+<nav class="navbar sticky-top">
   <div class="container">
     <a class="navbar-brand fw-bold" href="/">Bye or Stay</a>
-    <a class="btn btn-primary btn-sm" href="/upload">Upload dataset</a>
+    <div>
+      <a class="link d-none d-md-inline" href="/#how">How it works</a>
+      <a class="link d-none d-md-inline" href="/#insights">Insights</a>
+      <a class="btn btn-light btn-sm" href="/upload">Upload dataset</a>
+    </div>
   </div>
 </nav>
+{% block hero %}{% endblock %}
 <main class="container py-4">{% block content %}{% endblock %}</main>
+<footer><div class="container">Bye or Stay, built by Sanjana C M with Flask and scikit-learn.</div></footer>
 </body>
 </html>
